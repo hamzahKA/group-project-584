@@ -1,8 +1,8 @@
 # UniHustle – University Part-Time Job System (CSC584)
-Ahmad Hamzah Bin Khairul Annuar
-Ahmad Zakwan Bin Shaharudin
-Muhammad Akid Naufal Bin Azlin
-Muhammad Aiman Arif Bin Muzamil
+1. Ahmad Hamzah Bin Khairul Annuar
+2. Ahmad Zakwan Bin Shaharudin
+3. Muhammad Akid Naufal Bin Azlin
+4. Muhammad Aiman Arif Bin Muzamil
 
 MVC + DAO | Java EE 7 (Servlet 3.1 + JSP/JSTL) | Apache Derby (Java DB) | GlassFish 4.1.1 | NetBeans 8.2
 
