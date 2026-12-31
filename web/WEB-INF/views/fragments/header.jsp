@@ -31,7 +31,7 @@
             </a>
             <div class="user-box">
                 <span class="role-badge">${role == 'admin' ? 'Admin' : 'Employer'}</span>
-                <c:out value="${sessionScope.userName}"/>
+                <a href="${ctx}/profile"><c:out value="${sessionScope.userName}"/></a>
                 <a class="btn btn-light" href="${ctx}/logout">Sign out</a>
             </div>
         </header>
@@ -68,7 +68,7 @@
                 <c:choose>
                     <c:when test="${role == 'employee'}">
                         <span class="role-badge">Student</span>
-                        <c:out value="${sessionScope.userName}"/>
+                        <a href="${ctx}/profile"><c:out value="${sessionScope.userName}"/></a>
                         <a class="btn btn-light" href="${ctx}/logout">Sign out</a>
                     </c:when>
                     <c:otherwise>

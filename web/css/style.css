@@ -125,3 +125,10 @@ textarea.input { min-height: 110px; resize: vertical; }
     .topbar { padding: 0 16px; }
     h1 { font-size: 32px; }
 }
+/* ---------- Profile page ---------- */
+.profile-grid { display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start; }
+.avatar { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 16px; border: 3px solid var(--blue-light); }
+.avatar-empty { width: 140px; height: 140px; border-radius: 50%; margin: 0 auto 16px; background: var(--blue-light); color: var(--blue); font-size: 52px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.profile-name { text-align: center; color: var(--navy); font-size: 20px; font-weight: 700; }
+.profile-role { text-align: center; margin: 8px 0 20px; }
+@media (max-width: 800px) { .profile-grid { grid-template-columns: 1fr; } }

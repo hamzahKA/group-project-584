@@ -11,7 +11,7 @@ import javax.servlet.http.*;
  *   2. logged in, wrong role  -> 403 error
  *   3. otherwise              -> let the request continue to the servlet
  */
-@WebFilter(urlPatterns = {"/dashboard", "/employee/*", "/employer/*", "/admin/*"})
+@WebFilter(urlPatterns = {"/dashboard", "/profile", "/photo", "/employee/*", "/employer/*", "/admin/*"})
 public class AuthFilter implements Filter {
 
     public void init(FilterConfig config) { }
