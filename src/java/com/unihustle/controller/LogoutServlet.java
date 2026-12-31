@@ -1,18 +1,21 @@
 package com.unihustle.controller;
 
-import com.unihustle.util.WebUtil;
 import java.io.IOException;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 
-@WebServlet(name = "LogoutServlet", urlPatterns = {"/logout"})
+/** Logout = destroy the session, go back to login. */
+@WebServlet("/logout")
 public class LogoutServlet extends HttpServlet {
+
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        HttpSession s = req.getSession(false);
-        if (s != null) s.invalidate();
-        WebUtil.flash(req, "info", "You have been logged out.");
-        WebUtil.redirect(req, resp, "/login");
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        HttpSession session = request.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+        response.sendRedirect(request.getContextPath() + "/login");
     }
 }

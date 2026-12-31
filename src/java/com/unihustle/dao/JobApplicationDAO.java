@@ -3,86 +3,116 @@ package com.unihustle.dao;
 import com.unihustle.model.JobApplication;
 import com.unihustle.util.DBConnection;
 import java.sql.*;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
+/** DAO for the JOBAPPLICATION table (a student applying for a job). */
 public class JobApplicationDAO {
 
-    public static final int PENDING = 1, ACCEPTED = 2, REJECTED = 3;   // Status IDs
+    // Status IDs (see the INSERT statements in schema.sql)
+    public static final int PENDING = 1;
+    public static final int ACCEPTED = 2;
+    public static final int REJECTED = 3;
 
-    private static final String BASE =
-        "SELECT a.applicationID, a.employeeID, a.jobID, a.statusID, emp.employeeName, emp.email AS employeeEmail, "
-      + "v.jobTitle, v.location, v.salary, er.employerName, s.description AS statusDesc "
-      + "FROM JobApplication a JOIN Employee emp ON a.employeeID = emp.employeeID "
-      + "JOIN JobVacancy v ON a.jobID = v.jobID "
-      + "JOIN Employer er ON v.employerID = er.employerID "
-      + "JOIN Status s ON a.statusID = s.statusID ";
+    // Same idea as JobVacancyDAO: one shared SELECT with JOINs
+    private static final String SELECT_APPLICATION =
+            "SELECT a.applicationID, a.employeeID, a.jobID, a.statusID, "
+          + "emp.employeeName, emp.email AS employeeEmail, "
+          + "v.jobTitle, v.location, v.salary, er.employerName, s.description AS statusDesc "
+          + "FROM JobApplication a "
+          + "JOIN Employee emp ON a.employeeID = emp.employeeID "
+          + "JOIN JobVacancy v ON a.jobID = v.jobID "
+          + "JOIN Employer er ON v.employerID = er.employerID "
+          + "JOIN Status s ON a.statusID = s.statusID ";
 
-    private JobApplication map(ResultSet rs) throws SQLException {
-        JobApplication a = new JobApplication();
-        a.setApplicationId(rs.getInt("applicationID"));
-        a.setEmployeeId(rs.getInt("employeeID"));
-        a.setJobId(rs.getInt("jobID"));
-        a.setStatusId(rs.getInt("statusID"));
-        a.setEmployeeName(rs.getString("employeeName"));
-        a.setEmployeeEmail(rs.getString("employeeEmail"));
-        a.setJobTitle(rs.getString("jobTitle"));
-        a.setLocation(rs.getString("location"));
-        a.setSalary(rs.getString("salary"));
-        a.setEmployerName(rs.getString("employerName"));
-        a.setStatusDesc(rs.getString("statusDesc"));
-        return a;
-    }
-
-    private List<JobApplication> query(String sql, int param) throws SQLException {
+    private List<JobApplication> readApplications(PreparedStatement ps) throws SQLException {
         List<JobApplication> list = new ArrayList<>();
-        try (Connection c = DBConnection.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setInt(1, param);
-            try (ResultSet rs = ps.executeQuery()) { while (rs.next()) list.add(map(rs)); }
+        ResultSet rs = ps.executeQuery();
+        while (rs.next()) {
+            JobApplication app = new JobApplication();
+            app.setApplicationId(rs.getInt("applicationID"));
+            app.setEmployeeId(rs.getInt("employeeID"));
+            app.setJobId(rs.getInt("jobID"));
+            app.setStatusId(rs.getInt("statusID"));
+            app.setEmployeeName(rs.getString("employeeName"));
+            app.setEmployeeEmail(rs.getString("employeeEmail"));
+            app.setJobTitle(rs.getString("jobTitle"));
+            app.setLocation(rs.getString("location"));
+            app.setSalary(rs.getString("salary"));
+            app.setEmployerName(rs.getString("employerName"));
+            app.setStatusDesc(rs.getString("statusDesc"));
+            list.add(app);
         }
         return list;
     }
 
+    // CREATE: student applies (status starts as PENDING)
+    public void applyForJob(int employeeId, int jobId) throws SQLException {
+        String sql = "INSERT INTO JobApplication (employeeID, jobID, statusID) VALUES (?, ?, ?)";
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, employeeId);
+            ps.setInt(2, jobId);
+            ps.setInt(3, PENDING);
+            ps.executeUpdate();
+        }
+    }
+
+    // Has this student already applied for this job?
     public boolean hasApplied(int employeeId, int jobId) throws SQLException {
         String sql = "SELECT COUNT(*) FROM JobApplication WHERE employeeID = ? AND jobID = ?";
-        try (Connection c = DBConnection.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setInt(1, employeeId); ps.setInt(2, jobId);
-            try (ResultSet rs = ps.executeQuery()) { rs.next(); return rs.getInt(1) > 0; }
-        }
-    }
-
-    public boolean apply(int employeeId, int jobId) throws SQLException {
-        String sql = "INSERT INTO JobApplication (employeeID, jobID, statusID) VALUES (?,?,?)";
-        try (Connection c = DBConnection.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setInt(1, employeeId); ps.setInt(2, jobId); ps.setInt(3, PENDING);
-            return ps.executeUpdate() == 1;
-        }
-    }
-
-    public Set<Integer> findAppliedJobIds(int employeeId) throws SQLException {
-        Set<Integer> ids = new HashSet<>();
-        try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement("SELECT jobID FROM JobApplication WHERE employeeID = ?")) {
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, employeeId);
-            try (ResultSet rs = ps.executeQuery()) { while (rs.next()) ids.add(rs.getInt(1)); }
+            ps.setInt(2, jobId);
+            ResultSet rs = ps.executeQuery();
+            rs.next();
+            return rs.getInt(1) > 0;
+        }
+    }
+
+    // IDs of the jobs this student has already applied for (so the page can show "Applied")
+    public List<Integer> getAppliedJobIds(int employeeId) throws SQLException {
+        List<Integer> ids = new ArrayList<>();
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement("SELECT jobID FROM JobApplication WHERE employeeID = ?")) {
+            ps.setInt(1, employeeId);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                ids.add(rs.getInt("jobID"));
+            }
         }
         return ids;
     }
 
-    public List<JobApplication> findByEmployee(int employeeId) throws SQLException {
-        return query(BASE + "WHERE a.employeeID = ? ORDER BY a.applicationID DESC", employeeId);
+    // READ: all applications of one student
+    public List<JobApplication> getApplicationsByEmployee(int employeeId) throws SQLException {
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(SELECT_APPLICATION + "WHERE a.employeeID = ? ORDER BY a.applicationID DESC")) {
+            ps.setInt(1, employeeId);
+            return readApplications(ps);
+        }
     }
 
-    public List<JobApplication> findByJob(int jobId) throws SQLException {
-        return query(BASE + "WHERE a.jobID = ? ORDER BY a.applicationID ASC", jobId);
+    // READ: all applications for one vacancy (employer view)
+    public List<JobApplication> getApplicationsByJob(int jobId) throws SQLException {
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(SELECT_APPLICATION + "WHERE a.jobID = ? ORDER BY a.applicationID")) {
+            ps.setInt(1, jobId);
+            return readApplications(ps);
+        }
     }
 
-    /** Employer accepts / rejects - only works if the vacancy belongs to this employer. */
-    public boolean updateStatus(int applicationId, int statusId, int employerId) throws SQLException {
+    // UPDATE: employer accepts or rejects. The sub-query makes sure the job belongs to this employer.
+    public void updateStatus(int applicationId, int statusId, int employerId) throws SQLException {
         String sql = "UPDATE JobApplication SET statusID = ? WHERE applicationID = ? "
                    + "AND jobID IN (SELECT jobID FROM JobVacancy WHERE employerID = ?)";
-        try (Connection c = DBConnection.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setInt(1, statusId); ps.setInt(2, applicationId); ps.setInt(3, employerId);
-            return ps.executeUpdate() == 1;
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, statusId);
+            ps.setInt(2, applicationId);
+            ps.setInt(3, employerId);
+            ps.executeUpdate();
         }
     }
 }

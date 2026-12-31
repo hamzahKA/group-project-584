@@ -1,34 +1,38 @@
 package com.unihustle.controller;
 
 import com.unihustle.dao.JobVacancyDAO;
-import com.unihustle.util.WebUtil;
 import java.io.IOException;
 import java.sql.SQLException;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 
-/** Admin manages vacancies: approve / reject / delete. */
-@WebServlet(name = "AdminJobServlet", urlPatterns = {"/admin/jobs"})
+/** Admin approves or rejects a vacancy. */
+@WebServlet("/admin/jobs")
 public class AdminJobServlet extends HttpServlet {
 
-    private final JobVacancyDAO jobDAO = new JobVacancyDAO();
+    private JobVacancyDAO jobDAO = new JobVacancyDAO();
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        int jobId = WebUtil.toInt(req.getParameter("jobId"), -1);
-        String action = WebUtil.trim(req.getParameter("action"));
-        int adminId = WebUtil.userId(req);
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        HttpSession session = request.getSession();
+        int adminId = (Integer) session.getAttribute("userId");
+        int jobId = Integer.parseInt(request.getParameter("jobId"));
+        String action = request.getParameter("action");      // "approve" or "reject"
+
         try {
-            boolean ok = false;
-            String msg = "";
-            if ("approve".equals(action)) { ok = jobDAO.updateApproval(jobId, JobVacancyDAO.APPROVED, adminId); msg = "Vacancy approved."; }
-            else if ("reject".equals(action)) { ok = jobDAO.updateApproval(jobId, JobVacancyDAO.REJECTED, adminId); msg = "Vacancy rejected."; }
-            else if ("delete".equals(action)) { ok = jobDAO.delete(jobId); msg = "Vacancy deleted."; }
-            WebUtil.flash(req, ok ? "success" : "error", ok ? msg : "Action failed.");
+            if (action.equals("approve")) {
+                jobDAO.updateApproval(jobId, JobVacancyDAO.APPROVED, adminId);
+                session.setAttribute("message", "Vacancy approved.");
+            } else {
+                jobDAO.updateApproval(jobId, JobVacancyDAO.REJECTED, adminId);
+                session.setAttribute("message", "Vacancy rejected.");
+            }
         } catch (SQLException e) {
-            throw new ServletException("Database error managing vacancy", e);
+            throw new ServletException(e);
         }
-        WebUtil.redirect(req, resp, "/dashboard");
+        response.sendRedirect(request.getContextPath() + "/dashboard");
     }
 }

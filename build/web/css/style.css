@@ -1,0 +1,127 @@
+/* =========================================================
+   UniHustle stylesheet  (blue + white design)
+   1. Basics   2. Top bar   3. Layouts   4. Text   5. Buttons
+   6. Cards    7. Tables    8. Forms     9. Misc
+   ========================================================= */
+
+/* ---------- 1. Basics ---------- */
+:root {
+    --blue: #2250d6;        /* main colour */
+    --blue-light: #e8eefc;
+    --navy: #12203e;        /* headings */
+    --grey: #5b6783;        /* normal text */
+    --line: #dfe5ee;        /* borders */
+    --bg: #f5f7fb;          /* page background */
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--grey); font-size: 15px; display: flex; flex-direction: column; min-height: 100vh; }
+a { color: var(--blue); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+
+/* ---------- 2. Top bar ---------- */
+.topbar { background: #fff; border-bottom: 1px solid var(--line); height: 73px; padding: 0 36px; display: flex; align-items: center; justify-content: space-between; }
+.logo { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 800; color: var(--navy); }
+.logo:hover { text-decoration: none; }
+.nav { display: flex; gap: 28px; }
+.nav a { color: var(--grey); font-weight: 500; }
+.nav a.active { color: var(--blue); font-weight: 700; }
+.user-box { display: flex; align-items: center; gap: 12px; color: var(--navy); font-weight: 600; }
+.role-badge { background: var(--blue-light); color: var(--blue); font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 6px; }
+
+/* ---------- 3. Layouts ---------- */
+/* Student + public pages: one centred column */
+.page { flex: 1; width: 100%; max-width: 1152px; margin: 0 auto; padding: 48px 24px; }
+/* Employer + Admin pages: sidebar on the left, content on the right */
+.shell { flex: 1; display: flex; }
+.sidebar { width: 222px; background: #fff; border-right: 1px solid var(--line); padding: 30px 19px; }
+.side-title { color: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: .3px; margin-bottom: 14px; }
+.side-link { display: block; padding: 11px 11px; border-radius: 8px; color: var(--grey); font-weight: 500; margin-bottom: 4px; }
+.side-link:hover { background: var(--bg); text-decoration: none; }
+.side-link.active { background: var(--blue-light); color: var(--blue); font-weight: 700; }
+.content { flex: 1; padding: 36px 34px; }
+/* Footer (student + public pages) */
+.footer { background: #fff; border-top: 1px solid var(--line); padding: 26px 36px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+
+/* ---------- 4. Text ---------- */
+.eyebrow { color: var(--blue); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; margin-bottom: 8px; }
+h1 { color: var(--navy); font-size: 40px; font-weight: 800; letter-spacing: -1px; line-height: 1.1; }
+.subtitle { margin: 12px 0 28px; font-size: 16px; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.section-title { color: var(--navy); font-size: 20px; font-weight: 700; margin: 30px 0 14px; }
+
+/* ---------- 5. Buttons ---------- */
+.btn { display: inline-block; background: var(--blue); color: #fff; border: 1px solid var(--blue); border-radius: 8px; padding: 11px 18px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.btn:hover { background: #1b43b8; text-decoration: none; }
+.btn-light { background: #fff; color: var(--navy); border-color: var(--line); }
+.btn-light:hover { background: var(--bg); }
+.btn-small { padding: 6px 12px; font-size: 13px; }
+.btn-green { background: #1b7f45; border-color: #1b7f45; }
+.btn-green:hover { background: #14663a; }
+.btn-red { background: #fff; color: #b3261e; border-color: #f0c4c1; }
+.btn-red:hover { background: #fdeeed; }
+.btn[disabled] { background: #c9d1e3; border-color: #c9d1e3; cursor: default; }
+form.inline { display: inline; }
+
+/* ---------- 6. Cards ---------- */
+.card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 24px; }
+.stat-label { color: var(--grey); font-weight: 600; font-size: 14px; }
+.stat-number { color: var(--navy); font-size: 38px; font-weight: 800; margin: 6px 0; }
+.stat-note { font-size: 14px; }
+.chips { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.chip { background: #eceff5; color: var(--grey); padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+.chip:hover { text-decoration: none; background: #e0e5ef; }
+.chip.active { background: var(--blue-light); color: var(--blue); }
+.alert { padding: 13px 16px; border-radius: 10px; margin-bottom: 22px; font-weight: 600; }
+.alert-ok { background: #dff3e6; color: #1b6b3a; }
+.alert-error { background: #fbe0e0; color: #a12a2a; }
+
+/* Student job board: search box + job rows */
+.search-box { display: flex; gap: 16px; align-items: flex-end; margin-bottom: 26px; padding: 18px; }
+.search-box .field { flex: 1; }
+.job-count { color: var(--navy); font-weight: 700; margin-bottom: 14px; }
+.job-row { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.job-title { color: var(--navy); font-size: 19px; font-weight: 700; margin-bottom: 5px; }
+.job-meta { font-size: 14px; }
+.job-desc { font-size: 14px; margin-top: 8px; max-width: 640px; }
+.job-actions { display: flex; align-items: center; gap: 14px; }
+
+/* ---------- 7. Tables ---------- */
+.table-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th { background: #eef2fb; color: #4a5670; font-size: 12px; font-weight: 700; text-transform: uppercase; padding: 14px 18px; white-space: nowrap; }
+td { padding: 16px 18px; border-top: 1px solid var(--line); font-size: 14px; vertical-align: middle; }
+td strong { color: var(--navy); display: block; font-size: 15px; }
+td small { color: var(--grey); }
+.empty { padding: 36px; text-align: center; }
+.badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.badge-1 { background: #fdecd0; color: #8a4b08; }   /* Pending  */
+.badge-2 { background: #dff3e6; color: #1b6b3a; }   /* Approved / Accepted */
+.badge-3 { background: #fbe0e0; color: #a12a2a; }   /* Rejected */
+
+/* ---------- 8. Forms ---------- */
+.field { margin-bottom: 18px; }
+.field label { display: block; color: var(--navy); font-size: 13px; font-weight: 700; margin-bottom: 7px; }
+.input { width: 100%; padding: 13px 14px; border: 1px solid var(--line); border-radius: 8px; font-size: 15px; font-family: inherit; color: var(--navy); background: #fff; }
+.input:focus { outline: 2px solid var(--blue-light); border-color: var(--blue); }
+textarea.input { min-height: 110px; resize: vertical; }
+.form-card { max-width: 720px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.auth-card { max-width: 470px; margin: 20px auto; padding: 28px; }
+.auth-card h1 { font-size: 34px; }
+/* Role choice looks like small tabs but is really a radio button */
+.tabs { display: flex; gap: 8px; margin-bottom: 22px; }
+.tabs input { display: none; }
+.tabs label { background: #eceff5; color: var(--grey); padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.tabs input:checked + label { background: var(--blue-light); color: var(--blue); }
+.auth-link { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 18px; }
+
+/* ---------- 9. Small screens ---------- */
+@media (max-width: 800px) {
+    .stats, .form-row { grid-template-columns: 1fr; }
+    .shell { flex-direction: column; }
+    .sidebar { width: 100%; }
+    .search-box, .job-row { flex-direction: column; align-items: stretch; }
+    .topbar { padding: 0 16px; }
+    h1 { font-size: 32px; }
+}

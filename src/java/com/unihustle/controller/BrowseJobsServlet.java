@@ -1,33 +1,47 @@
 package com.unihustle.controller;
 
 import com.unihustle.dao.*;
-import com.unihustle.util.WebUtil;
 import java.io.IOException;
 import java.sql.SQLException;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 
-@WebServlet(name = "BrowseJobsServlet", urlPatterns = {"/employee/jobs"})
+/** Student job board: shows approved vacancies, with keyword / location / job type search. */
+@WebServlet("/employee/jobs")
 public class BrowseJobsServlet extends HttpServlet {
 
-    private final JobVacancyDAO jobDAO = new JobVacancyDAO();
-    private final JobApplicationDAO appDAO = new JobApplicationDAO();
-    private final LookupDAO lookupDAO = new LookupDAO();
+    private JobVacancyDAO jobDAO = new JobVacancyDAO();
+    private JobTypeDAO jobTypeDAO = new JobTypeDAO();
+    private JobApplicationDAO applicationDAO = new JobApplicationDAO();
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String keyword = WebUtil.trim(req.getParameter("q"));
-        int typeId = WebUtil.toInt(req.getParameter("type"), 0);
-        try {
-            req.setAttribute("jobs", jobDAO.findApproved(keyword, typeId));
-            req.setAttribute("jobTypes", lookupDAO.findAllJobTypes());
-            req.setAttribute("appliedIds", appDAO.findAppliedJobIds(WebUtil.userId(req)));
-            req.setAttribute("q", keyword);
-            req.setAttribute("typeId", typeId);
-            WebUtil.view(req, resp, "browseJobs");
-        } catch (SQLException e) {
-            throw new ServletException("Database error loading jobs", e);
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        // Read the search boxes (empty text / 0 means "no filter")
+        String keyword = request.getParameter("keyword");
+        String location = request.getParameter("location");
+        String typeText = request.getParameter("type");
+        if (keyword == null) keyword = "";
+        if (location == null) location = "";
+        int jobTypeId = 0;
+        if (typeText != null && !typeText.isEmpty()) {
+            jobTypeId = Integer.parseInt(typeText);
         }
+
+        int employeeId = (Integer) request.getSession().getAttribute("userId");
+
+        try {
+            request.setAttribute("jobs", jobDAO.searchApprovedJobs(keyword.trim(), location.trim(), jobTypeId));
+            request.setAttribute("jobTypes", jobTypeDAO.getAllJobTypes());
+            request.setAttribute("appliedIds", applicationDAO.getAppliedJobIds(employeeId));
+            request.setAttribute("keyword", keyword);
+            request.setAttribute("location", location);
+            request.setAttribute("selectedType", jobTypeId);
+        } catch (SQLException e) {
+            throw new ServletException(e);
+        }
+        request.getRequestDispatcher("/WEB-INF/views/browseJobs.jsp").forward(request, response);
     }
 }

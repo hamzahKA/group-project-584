@@ -5,40 +5,57 @@ import javax.servlet.*;
 import javax.servlet.annotation.WebFilter;
 import javax.servlet.http.*;
 
-/** Protects every private URL: must be logged in AND have the correct role for the URL prefix. */
-@WebFilter(filterName = "AuthFilter", urlPatterns = {"/dashboard", "/employee/*", "/employer/*", "/admin/*"})
+/**
+ * A Filter runs BEFORE the servlet. This one is the "security guard":
+ *   1. not logged in          -> go to the login page
+ *   2. logged in, wrong role  -> 403 error
+ *   3. otherwise              -> let the request continue to the servlet
+ */
+@WebFilter(urlPatterns = {"/dashboard", "/employee/*", "/employer/*", "/admin/*"})
 public class AuthFilter implements Filter {
 
-    @Override public void init(FilterConfig cfg) { }
-    @Override public void destroy() { }
+    public void init(FilterConfig config) { }
 
-    @Override
-    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+    public void destroy() { }
+
+    public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain)
             throws IOException, ServletException {
-        HttpServletRequest req = (HttpServletRequest) request;
-        HttpServletResponse res = (HttpServletResponse) response;
 
-        HttpSession session = req.getSession(false);
-        String role = (session == null) ? null : (String) session.getAttribute("role");
+        HttpServletRequest request = (HttpServletRequest) req;
+        HttpServletResponse response = (HttpServletResponse) res;
 
+        // Read the role that LoginServlet saved in the session
+        String role = null;
+        HttpSession session = request.getSession(false);
+        if (session != null) {
+            role = (String) session.getAttribute("role");
+        }
+
+        // 1. Not logged in
         if (role == null) {
-            res.sendRedirect(req.getContextPath() + "/login");
+            response.sendRedirect(request.getContextPath() + "/login");
             return;
         }
 
-        String path = req.getServletPath();
-        boolean allowed = !(path.startsWith("/employee/") && !"employee".equals(role))
-                       && !(path.startsWith("/employer/") && !"employer".equals(role))
-                       && !(path.startsWith("/admin/") && !"admin".equals(role));
-        if (!allowed) {
-            res.sendError(HttpServletResponse.SC_FORBIDDEN, "You are not allowed to access this page.");
+        // 2. Wrong role for this URL
+        String path = request.getServletPath();      // e.g. "/employer/postJob"
+        if (path.startsWith("/employee/") && !role.equals("employee")) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+        if (path.startsWith("/employer/") && !role.equals("employer")) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+        if (path.startsWith("/admin/") && !role.equals("admin")) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;
         }
 
-        // stop the browser showing private pages from cache after logout (Back button)
-        res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
-        res.setHeader("Pragma", "no-cache");
-        res.setDateHeader("Expires", 0);
-        chain.doFilter(request, response);
+        // Do not let the browser cache private pages (so Back button after logout shows nothing)
+        response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+
+        // 3. Allowed -> continue to the servlet
+        chain.doFilter(req, res);
     }
 }

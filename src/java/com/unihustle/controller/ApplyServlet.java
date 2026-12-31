@@ -2,36 +2,40 @@ package com.unihustle.controller;
 
 import com.unihustle.dao.*;
 import com.unihustle.model.JobVacancy;
-import com.unihustle.util.WebUtil;
 import java.io.IOException;
 import java.sql.SQLException;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 
-@WebServlet(name = "ApplyServlet", urlPatterns = {"/employee/apply"})
+/** A student clicks "Apply" on a job. */
+@WebServlet("/employee/apply")
 public class ApplyServlet extends HttpServlet {
 
-    private final JobVacancyDAO jobDAO = new JobVacancyDAO();
-    private final JobApplicationDAO appDAO = new JobApplicationDAO();
+    private JobVacancyDAO jobDAO = new JobVacancyDAO();
+    private JobApplicationDAO applicationDAO = new JobApplicationDAO();
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        int jobId = WebUtil.toInt(req.getParameter("jobId"), -1);
-        int empId = WebUtil.userId(req);
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        HttpSession session = request.getSession();
+        int employeeId = (Integer) session.getAttribute("userId");
+        int jobId = Integer.parseInt(request.getParameter("jobId"));
+
         try {
-            JobVacancy job = jobDAO.findById(jobId);
+            JobVacancy job = jobDAO.getJobById(jobId);
             if (job == null || job.getJobApproveId() != JobVacancyDAO.APPROVED) {
-                WebUtil.flash(req, "error", "That vacancy is not available.");
-            } else if (appDAO.hasApplied(empId, jobId)) {
-                WebUtil.flash(req, "info", "You have already applied for \"" + job.getJobTitle() + "\".");
+                session.setAttribute("error", "This job is not available.");
+            } else if (applicationDAO.hasApplied(employeeId, jobId)) {
+                session.setAttribute("error", "You have already applied for this job.");
             } else {
-                appDAO.apply(empId, jobId);
-                WebUtil.flash(req, "success", "Application submitted for: " + job.getJobTitle());
+                applicationDAO.applyForJob(employeeId, jobId);
+                session.setAttribute("message", "Application submitted for " + job.getJobTitle() + ".");
             }
         } catch (SQLException e) {
-            throw new ServletException("Database error while applying", e);
+            throw new ServletException(e);
         }
-        WebUtil.redirect(req, resp, "/employee/jobs");
+        response.sendRedirect(request.getContextPath() + "/employee/jobs");
     }
 }

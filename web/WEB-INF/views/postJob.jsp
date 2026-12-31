@@ -1,40 +1,45 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
-<jsp:include page="/WEB-INF/views/fragments/header.jsp"><jsp:param name="title" value="Post Job"/></jsp:include>
-<c:if test="${not empty error}"><div class="alert alert-error"><c:out value="${error}"/></div></c:if>
-<div class="form-card">
-    <div class="card-header"><div class="corner-square"></div><span>Post New Job Vacancy</span><div class="corner-square"></div></div>
-    <div class="form-body">
-        <form method="post" action="${ctx}/employer/postJob">
-            <div class="form-group">
-                <label for="jobTitle">Job Title</label>
-                <input type="text" id="jobTitle" name="jobTitle" class="form-control" maxlength="255" placeholder="e.g., Part-Time Barista" value="<c:out value='${f_title}'/>" required>
-            </div>
-            <div class="form-group">
-                <label for="jobTypeId">Job Type</label>
-                <select id="jobTypeId" name="jobTypeId" class="form-control" required>
-                    <option value="" disabled ${empty f_type ? 'selected' : ''}>Select job type</option>
+<jsp:include page="/WEB-INF/views/fragments/header.jsp">
+    <jsp:param name="title" value="Post a job"/>
+    <jsp:param name="active" value="post"/>
+</jsp:include>
+<div class="eyebrow">Employer / Post a job</div>
+<h1>Post a job</h1>
+<p class="subtitle">Your vacancy will be shown to students after an admin approves it.</p>
+
+<div class="card form-card">
+    <form method="post" action="${ctx}/employer/postJob">
+        <div class="field">
+            <label>Job title</label>
+            <input class="input" type="text" name="jobTitle" placeholder="e.g. Library Desk Assistant" maxlength="255" required>
+        </div>
+        <div class="form-row">
+            <div class="field">
+                <label>Job type</label>
+                <select class="input" name="jobTypeId" required>
+                    <option value="">Select job type</option>
                     <c:forEach var="t" items="${jobTypes}">
-                        <option value="${t.jobTypeId}" ${f_type == t.jobTypeId ? 'selected' : ''}><c:out value="${t.description}"/></option>
+                        <option value="${t.jobTypeId}"><c:out value="${t.description}"/></option>
                     </c:forEach>
                 </select>
             </div>
-            <div class="form-group">
-                <label for="salary">Salary / Pay Rate (RM)</label>
-                <input type="text" id="salary" name="salary" class="form-control" maxlength="50" placeholder="e.g., RM 10.00 / hour" value="<c:out value='${f_salary}'/>" required>
+            <div class="field">
+                <label>Salary / pay rate</label>
+                <input class="input" type="text" name="salary" placeholder="e.g. RM 10.00 / hour" maxlength="50" required>
             </div>
-            <div class="form-group">
-                <label for="location">Location</label>
-                <input type="text" id="location" name="location" class="form-control" maxlength="100" placeholder="e.g., Shah Alam, Selangor" value="<c:out value='${f_location}'/>" required>
-            </div>
-            <div class="form-group">
-                <label for="jobDesc">Job Description</label>
-                <textarea id="jobDesc" name="jobDesc" class="form-control" maxlength="1000" placeholder="Describe responsibilities, working hours, and requirements..." required><c:out value="${f_desc}"/></textarea>
-                <div class="hint">Vacancy ID is generated automatically. New vacancies need admin approval before students can see them.</div>
-            </div>
-            <button type="submit" class="btn-register">PUBLISH VACANCY</button>
-        </form>
-    </div>
+        </div>
+        <div class="field">
+            <label>Location</label>
+            <input class="input" type="text" name="location" placeholder="e.g. On campus, Shah Alam" maxlength="100" required>
+        </div>
+        <div class="field">
+            <label>Job description</label>
+            <textarea class="input" name="jobDesc" placeholder="Responsibilities, working hours and requirements..." maxlength="1000" required></textarea>
+        </div>
+        <button class="btn" type="submit">Submit for approval &rarr;</button>
+        <a class="btn btn-light" href="${ctx}/dashboard">Cancel</a>
+    </form>
 </div>
 <jsp:include page="/WEB-INF/views/fragments/footer.jsp"/>

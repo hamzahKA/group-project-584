@@ -1,29 +1,32 @@
 package com.unihustle.controller;
 
 import com.unihustle.dao.JobVacancyDAO;
-import com.unihustle.util.WebUtil;
 import java.io.IOException;
 import java.sql.SQLException;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 
-@WebServlet(name = "DeleteJobServlet", urlPatterns = {"/employer/deleteJob"})
+/** Employer deletes one of his own vacancies. */
+@WebServlet("/employer/deleteJob")
 public class DeleteJobServlet extends HttpServlet {
 
-    private final JobVacancyDAO jobDAO = new JobVacancyDAO();
+    private JobVacancyDAO jobDAO = new JobVacancyDAO();
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        int jobId = WebUtil.toInt(req.getParameter("jobId"), -1);
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        HttpSession session = request.getSession();
+        int employerId = (Integer) session.getAttribute("userId");
+        int jobId = Integer.parseInt(request.getParameter("jobId"));
+
         try {
-            if (jobDAO.deleteByEmployer(jobId, WebUtil.userId(req)))
-                WebUtil.flash(req, "success", "Job vacancy deleted successfully.");
-            else
-                WebUtil.flash(req, "error", "Vacancy not found or not yours.");
+            jobDAO.deleteJob(jobId, employerId);
         } catch (SQLException e) {
-            throw new ServletException("Database error deleting job", e);
+            throw new ServletException(e);
         }
-        WebUtil.redirect(req, resp, "/dashboard");
+        session.setAttribute("message", "Vacancy deleted.");
+        response.sendRedirect(request.getContextPath() + "/dashboard");
     }
 }

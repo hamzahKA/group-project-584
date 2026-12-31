@@ -1,9 +1,4 @@
 # UniHustle – University Part-Time Job System (CSC584)
-1. Ahmad Hamzah Bin Khairul Annuar
-2. Ahmad Zakwan Bin Shaharudin
-3. Muhammad Akid Naufal Bin Azlin
-4. Muhammad Aiman Arif Bin Muzamil
-
 MVC + DAO | Java EE 7 (Servlet 3.1 + JSP/JSTL) | Apache Derby (Java DB) | GlassFish 4.1.1 | NetBeans 8.2
 
 ## 1. Create the database (inside NetBeans only)
@@ -25,21 +20,25 @@ MVC + DAO | Java EE 7 (Servlet 3.1 + JSP/JSTL) | Apache Derby (Java DB) | GlassF
 | Administrator | admin@unihustle.com | admin123 (auto-created on first start) |
 | Employer / Employee | register from the Register page | your choice (min 6 chars) |
 
-## 4. Architecture
+## 4. Architecture (MVC + DAO)
 | Layer | Package / folder | Files |
 |---|---|---|
-| Model | `com.unihustle.model` | Admin, Employee, Employer, JobType, JobApprove, Status, JobVacancy, JobApplication |
-| DAO | `com.unihustle.dao` | AdminDAO, EmployeeDAO, EmployerDAO, JobVacancyDAO, JobApplicationDAO, LookupDAO |
-| Controller | `com.unihustle.controller` | Login, Logout, Register, Dashboard, BrowseJobs, Apply, MyApplications, PostJob, DeleteJob, Applicants, AdminJob |
-| View | `web/WEB-INF/views` | JSPs (hidden from direct URL access; always reached through a servlet) |
-| Security | `filter/AuthFilter`, `util/PasswordUtil` | login check + role check; PBKDF2 salted password hashing |
-| Startup | `listener/AppInitListener` | seeds default admin |
+| Model (JavaBeans) | `com.unihustle.model` | Admin, Employee, Employer, JobType, JobApprove, Status, JobVacancy, JobApplication |
+| DAO | `com.unihustle.dao` | AdminDAO, EmployeeDAO, EmployerDAO, JobTypeDAO, JobVacancyDAO, JobApplicationDAO |
+| Controller (Servlets) | `com.unihustle.controller` | Login, Logout, Register, Dashboard, BrowseJobs, Apply, MyApplications, PostJob, DeleteJob, Applicants, AdminJob |
+| View (JSP) | `web/WEB-INF/views` | login, register, 3 dashboards, browseJobs, myApplications, postJob, applicants, error + `fragments/header.jsp` & `footer.jsp` |
+| Filter | `com.unihustle.filter` | AuthFilter (login + role check) |
+| Listener | `com.unihustle.listener` | AppInitListener (creates default admin) |
+| Util | `com.unihustle.util` | DBConnection, PasswordUtil |
 
 ## 5. URL map
 | URL | Role | Purpose |
 |---|---|---|
 | /login, /register, /logout | public | authentication |
-| /dashboard | any | role-specific dashboard |
-| /employee/jobs, /employee/apply, /employee/applications | employee | browse approved jobs, apply, track status |
+| /dashboard | any | role dashboard (student / employer / admin) |
+| /employee/jobs, /employee/apply, /employee/applications | student | job board, apply, track status |
 | /employer/postJob, /employer/deleteJob, /employer/applicants | employer | post, delete, accept/reject applicants |
-| /admin/jobs | admin | approve / reject / delete vacancies |
+| /admin/jobs | admin | approve / reject vacancies |
+
+## 6. Request flow (example: student searches jobs)
+browser -> AuthFilter -> BrowseJobsServlet -> JobVacancyDAO (SQL) -> request.setAttribute("jobs") -> browseJobs.jsp

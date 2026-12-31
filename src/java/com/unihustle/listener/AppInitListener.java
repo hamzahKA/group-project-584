@@ -19,12 +19,12 @@ public class AppInitListener implements ServletContextListener {
     public void contextInitialized(ServletContextEvent sce) {
         try {
             AdminDAO dao = new AdminDAO();
-            if (dao.count() == 0) {
+            if (dao.countAdmins() == 0) {
                 Admin a = new Admin();
                 a.setAdminName("System Administrator");
                 a.setEmail("admin@unihustle.com");
                 a.setPassword(PasswordUtil.hash("admin123"));
-                dao.insert(a);
+                dao.addAdmin(a);
                 LOG.info("Default admin created: admin@unihustle.com / admin123");
             }
         } catch (Exception e) {
