@@ -131,6 +131,26 @@ public class JobVacancyDAO {
             ps.executeUpdate();
         }
     }
+    
+        // UPDATE: an employer edits his OWN vacancy.
+    // After an edit the vacancy goes back to PENDING so the admin can check the new details again.
+    public void updateJob(JobVacancy job) throws SQLException {
+        String sql = "UPDATE JobVacancy SET jobTypeID = ?, location = ?, jobTitle = ?, "
+                   + "jobDescription = ?, salary = ?, jobApproveID = ?, adminID = NULL "
+                   + "WHERE jobID = ? AND employerID = ?";
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, job.getJobTypeId());
+            ps.setString(2, job.getLocation());
+            ps.setString(3, job.getJobTitle());
+            ps.setString(4, job.getJobDescription());
+            ps.setString(5, job.getSalary());
+            ps.setInt(6, PENDING);
+            ps.setInt(7, job.getJobId());
+            ps.setInt(8, job.getEmployerId());     // makes sure the job belongs to this employer
+            ps.executeUpdate();
+        }
+    }
 
     // DELETE: an employer can only delete his OWN vacancy (applications are deleted by CASCADE)
     public void deleteJob(int jobId, int employerId) throws SQLException {

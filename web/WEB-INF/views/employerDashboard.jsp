@@ -42,6 +42,7 @@
                 <td>${j.applicantCount}</td>
                 <td>
                     <a class="btn btn-light btn-small" href="${ctx}/employer/applicants?jobId=${j.jobId}">Applicants</a>
+                    <a class="btn btn-light btn-small" href="${ctx}/employer/editJob?jobId=${j.jobId}">Edit</a>
                     <form class="inline" method="post" action="${ctx}/employer/deleteJob" onsubmit="return confirm('Delete this vacancy and its applications?');">
                         <input type="hidden" name="jobId" value="${j.jobId}">
                         <button class="btn btn-red btn-small" type="submit">Delete</button>
