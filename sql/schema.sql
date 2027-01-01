@@ -20,6 +20,8 @@ CREATE TABLE Admin (
     password    VARCHAR(255) NOT NULL,          -- stores PBKDF2 hash (too long for varchar(50))
     adminName   VARCHAR(200) NOT NULL,
     email       VARCHAR(255) NOT NULL UNIQUE,
+    photo       BLOB(2M),                       -- profile picture (max 2 MB), NULL = no picture
+    photoType   VARCHAR(50),                    -- e.g. image/png
     PRIMARY KEY (adminID)
 );
 
@@ -28,6 +30,8 @@ CREATE TABLE Employee (
     employeeName VARCHAR(120) NOT NULL,
     password     VARCHAR(255) NOT NULL,
     email        VARCHAR(255) NOT NULL UNIQUE,
+    photo        BLOB(2M),                      -- profile picture (max 2 MB), NULL = no picture
+    photoType    VARCHAR(50),                   -- e.g. image/png
     PRIMARY KEY (employeeID)
 );
 
@@ -36,6 +40,8 @@ CREATE TABLE Employer (
     employerName VARCHAR(120) NOT NULL,
     password     VARCHAR(255) NOT NULL,
     email        VARCHAR(255) NOT NULL UNIQUE,
+    photo        BLOB(2M),                      -- profile picture (max 2 MB), NULL = no picture
+    photoType    VARCHAR(50),                   -- e.g. image/png
     PRIMARY KEY (employerID)
 );
 
